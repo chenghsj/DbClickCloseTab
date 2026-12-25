@@ -16,7 +16,6 @@
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.2.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",

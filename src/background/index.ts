@@ -27,11 +27,10 @@ function syncActionIcon(): void {
 extensionSettings.subscribe(syncActionIcon);
 void extensionSettings.whenReady().then(syncActionIcon);
 
-chrome.tabs.onUpdated.addListener(function (tabId, changeInfo) {
-  if (changeInfo.status === "complete") {
-    chrome.scripting.executeScript({ target: { tabId: tabId }, files: ["inject.js"] }, () => chrome.runtime.lastError);
-  }
-});
+// Registering this wakes the worker at browser start, so the icon matches the
+// saved setting before any other event arrives.
+chrome.runtime.onStartup.addListener(syncActionIcon);
+
 chrome.runtime.onMessage.addListener(function (
   message: { closeTab?: boolean },
   sender,

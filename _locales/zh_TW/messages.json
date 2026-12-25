@@ -32,18 +32,6 @@
   },
   "switchToLight": { "message": "切換為淺色主題" },
   "switchToDark": { "message": "切換為深色主題" },
-  "themeHelp": {
-    "message": "跟隨系統，或選擇固定的外觀。"
-  },
-  "themeAuto": {
-    "message": "自動"
-  },
-  "themeLight": {
-    "message": "淺色"
-  },
-  "themeDark": {
-    "message": "深色"
-  },
   "themeError": {
     "message": "無法儲存主題，請再試一次。"
   },

@@ -32,18 +32,6 @@
   },
   "switchToLight": { "message": "ライトテーマに切り替える" },
   "switchToDark": { "message": "ダークテーマに切り替える" },
-  "themeHelp": {
-    "message": "システムに合わせるか、外観を指定します。"
-  },
-  "themeAuto": {
-    "message": "自動"
-  },
-  "themeLight": {
-    "message": "ライト"
-  },
-  "themeDark": {
-    "message": "ダーク"
-  },
   "themeError": {
     "message": "テーマを保存できませんでした。もう一度お試しください。"
   },

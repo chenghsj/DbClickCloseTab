@@ -32,18 +32,6 @@
   },
   "switchToLight": { "message": "Switch to light theme" },
   "switchToDark": { "message": "Switch to dark theme" },
-  "themeHelp": {
-    "message": "Follow your system or choose a fixed appearance."
-  },
-  "themeAuto": {
-    "message": "Automatic"
-  },
-  "themeLight": {
-    "message": "Light"
-  },
-  "themeDark": {
-    "message": "Dark"
-  },
   "themeError": {
     "message": "Couldn’t save the theme. Try again."
   },

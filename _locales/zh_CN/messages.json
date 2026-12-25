@@ -32,18 +32,6 @@
   },
   "switchToLight": { "message": "切换为浅色主题" },
   "switchToDark": { "message": "切换为深色主题" },
-  "themeHelp": {
-    "message": "跟随系统，或选择固定的外观。"
-  },
-  "themeAuto": {
-    "message": "自动"
-  },
-  "themeLight": {
-    "message": "浅色"
-  },
-  "themeDark": {
-    "message": "深色"
-  },
   "themeError": {
     "message": "无法保存主题，请重试。"
   },

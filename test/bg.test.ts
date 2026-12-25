@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createExtensionSettings } from "../src/shared/extension-settings";
@@ -21,12 +22,9 @@ describe("background action icon", () => {
       runtime: {
         lastError: undefined,
         onMessage: { addListener: vi.fn() },
+        onStartup: { addListener: vi.fn() },
       },
-      scripting: { executeScript: vi.fn() },
-      tabs: {
-        onUpdated: { addListener: vi.fn() },
-        remove: vi.fn(),
-      },
+      tabs: { remove: vi.fn() },
     } as unknown as typeof chrome;
 
     await import("../src/background/index");
@@ -59,12 +57,9 @@ describe("background action icon", () => {
       runtime: {
         lastError: undefined,
         onMessage: { addListener: vi.fn() },
+        onStartup: { addListener: vi.fn() },
       },
-      scripting: { executeScript: vi.fn() },
-      tabs: {
-        onUpdated: { addListener: vi.fn() },
-        remove: vi.fn(),
-      },
+      tabs: { remove: vi.fn() },
     } as unknown as typeof chrome;
 
     await import("../src/background/index");
@@ -86,5 +81,33 @@ describe("background action icon", () => {
       { path: "icon.png" },
       expect.any(Function),
     );
+  });
+
+  it("closes only the tab that sent the close message", async () => {
+    const settings = createExtensionSettings(new InMemorySettingsStorage());
+    vi.doMock("../src/shared/runtime-extension-settings", () => ({
+      getRuntimeExtensionSettings: () => settings,
+    }));
+    const onMessage = vi.fn();
+    const remove = vi.fn();
+    globalThis.chrome = {
+      action: { setIcon: vi.fn() },
+      runtime: {
+        lastError: undefined,
+        onMessage: { addListener: onMessage },
+        onStartup: { addListener: vi.fn() },
+      },
+      tabs: { remove },
+    } as unknown as typeof chrome;
+
+    await import("../src/background/index");
+    const listener = onMessage.mock.calls[0][0];
+
+    listener({}, { tab: { id: 7 } });
+    listener({ closeTab: true }, {});
+    expect(remove).not.toHaveBeenCalled();
+
+    listener({ closeTab: true }, { tab: { id: 7 } });
+    expect(remove).toHaveBeenCalledExactlyOnceWith(7);
   });
 });
