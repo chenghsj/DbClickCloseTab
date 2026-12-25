@@ -4,16 +4,16 @@
     "description": "BCP 47 language tag for the translated document."
   },
   "extensionName": {
-    "message": "Double Middle-Click Close Tab"
+    "message": "ClickClick – Double Middle-Click Close Tab"
   },
   "extensionDescription": {
     "message": "Double-click the middle mouse button to close the current tab."
   },
   "shortName": {
-    "message": "Double Middle-Click"
+    "message": "ClickClick"
   },
   "optionsTitle": {
-    "message": "Double Middle-Click Close Tab Options"
+    "message": "ClickClick Options"
   },
   "optionsSubtitle": {
     "message": "Customize behavior, appearance, and double-click timing."
@@ -32,18 +32,6 @@
   },
   "switchToLight": { "message": "Switch to light theme" },
   "switchToDark": { "message": "Switch to dark theme" },
-  "themeHelp": {
-    "message": "Follow your system or choose a fixed appearance."
-  },
-  "themeAuto": {
-    "message": "Automatic"
-  },
-  "themeLight": {
-    "message": "Light"
-  },
-  "themeDark": {
-    "message": "Dark"
-  },
   "themeError": {
     "message": "Couldn’t save the theme. Try again."
   },
@@ -95,7 +83,7 @@
     "message": "Couldn’t save. Change the value to try again."
   },
   "githubLabel": {
-    "message": "View Double Middle-Click on GitHub"
+    "message": "View ClickClick on GitHub"
   },
   "appearanceAndLanguage": {
     "message": "Appearance and language"

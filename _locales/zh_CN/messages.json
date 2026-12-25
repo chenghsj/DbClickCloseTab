@@ -4,16 +4,16 @@
     "description": "BCP 47 language tag for the translated document."
   },
   "extensionName": {
-    "message": "双击中键关闭标签页"
+    "message": "ClickClick – 双击中键关闭标签页"
   },
   "extensionDescription": {
     "message": "在网页上双击鼠标中键，即可关闭当前标签页。"
   },
   "shortName": {
-    "message": "双击中键关闭标签页"
+    "message": "ClickClick"
   },
   "optionsTitle": {
-    "message": "双击中键关闭标签页设置"
+    "message": "ClickClick 设置"
   },
   "optionsSubtitle": {
     "message": "自定义启用状态、外观和双击判定间隔。"
@@ -32,18 +32,6 @@
   },
   "switchToLight": { "message": "切换为浅色主题" },
   "switchToDark": { "message": "切换为深色主题" },
-  "themeHelp": {
-    "message": "跟随系统，或选择固定的外观。"
-  },
-  "themeAuto": {
-    "message": "自动"
-  },
-  "themeLight": {
-    "message": "浅色"
-  },
-  "themeDark": {
-    "message": "深色"
-  },
   "themeError": {
     "message": "无法保存主题，请重试。"
   },
@@ -95,7 +83,7 @@
     "message": "无法保存，请修改数值重试。"
   },
   "githubLabel": {
-    "message": "在 GitHub 查看双击中键关闭标签页"
+    "message": "在 GitHub 查看 ClickClick"
   },
   "appearanceAndLanguage": {
     "message": "外观与语言"

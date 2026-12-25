@@ -4,16 +4,16 @@
     "description": "BCP 47 language tag for the translated document."
   },
   "extensionName": {
-    "message": "中ボタンをダブルクリックしてタブを閉じる"
+    "message": "ClickClick – 中ボタンをダブルクリックしてタブを閉じる"
   },
   "extensionDescription": {
     "message": "マウスの中ボタンをダブルクリックすると、現在のタブを閉じられます。"
   },
   "shortName": {
-    "message": "中ボタンでタブを閉じる"
+    "message": "ClickClick"
   },
   "optionsTitle": {
-    "message": "中ボタンでタブを閉じる — 設定"
+    "message": "ClickClick 設定"
   },
   "optionsSubtitle": {
     "message": "有効・無効、外観、ダブルクリックの間隔を設定します。"
@@ -32,18 +32,6 @@
   },
   "switchToLight": { "message": "ライトテーマに切り替える" },
   "switchToDark": { "message": "ダークテーマに切り替える" },
-  "themeHelp": {
-    "message": "システムに合わせるか、外観を指定します。"
-  },
-  "themeAuto": {
-    "message": "自動"
-  },
-  "themeLight": {
-    "message": "ライト"
-  },
-  "themeDark": {
-    "message": "ダーク"
-  },
   "themeError": {
     "message": "テーマを保存できませんでした。もう一度お試しください。"
   },

@@ -31,7 +31,7 @@ describe("PopupApp", () => {
     expect(container.querySelector("main > div")).toHaveClass("w-full");
     expect(container.querySelector("header")).toHaveClass("gap-2", "px-1");
     expect(
-      screen.getByRole("heading", { name: "Double Middle-Click" }),
+      screen.getByRole("heading", { name: "ClickClick" }),
     ).toHaveClass("text-base");
     expect(container.querySelector('[data-slot="card"]')).toHaveClass(
       "mt-1",
@@ -286,7 +286,7 @@ describe("PopupApp", () => {
   it("links to the project repository in a new tab", async () => {
     const { settings } = renderPopup();
     await act(() => settings.whenReady());
-    const link = screen.getByRole("link", { name: "View Double Middle-Click on GitHub" });
+    const link = screen.getByRole("link", { name: "View ClickClick on GitHub" });
     expect(link).toHaveAttribute("href", "https://github.com/chenghsj/DbClickCloseTab");
     expect(link).toHaveAttribute("target", "_blank");
   });

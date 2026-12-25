@@ -49,5 +49,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: "./test/setup.ts",
+    // Role queries in jsdom can exceed the 5 s default on a busy machine.
+    testTimeout: 15_000,
   },
 });

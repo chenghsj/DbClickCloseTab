@@ -28,7 +28,7 @@ export function PopupApp({ settings: providedSettings }: PopupAppProps = {}) {
     <main className="w-[22rem] max-w-full bg-background p-2.5 text-foreground">
       <div className="flex w-full flex-col gap-2">
         <BrandHeader
-          title="Double Middle-Click"
+          title="ClickClick"
           titleClassName="text-base"
           iconClassName="size-7"
           className="gap-2 px-1"

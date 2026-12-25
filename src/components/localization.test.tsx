@@ -47,7 +47,7 @@ describe.each(Object.entries(catalogs))("%s settings interface", (_, catalog) =>
 
     expect(document.documentElement.lang).toBe(catalog.language.message);
     expect(document.title).toBe(catalog.extensionName.message);
-    expect(screen.getByRole("heading", { name: "Double Middle-Click" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "ClickClick" })).toBeInTheDocument();
     const enableSwitch = screen.getByRole("switch", { name: catalog.enableExtension.message });
     expect(enableSwitch).toBeChecked();
     expect(screen.getByRole("button", { name: catalog.switchToDark.message })).toBeEnabled();

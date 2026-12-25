@@ -5,7 +5,15 @@ Editing this file does not publish the text.
 Add each search-term line separately. Each language has up to 7 terms, with a
 30-character limit per term and no more than 21 space-separated words in total.
 
-Product name: **Double Middle-Click Close Tab**
+Product name: **ClickClick**. The brand stays in English in every language; only the
+description after it is translated. The full names match `extensionName` in
+`_locales`:
+
+- English: ClickClick – Double Middle-Click Close Tab
+- 繁體中文: ClickClick – 雙擊中鍵關閉分頁
+- 简体中文: ClickClick – 双击中键关闭标签页
+- 日本語: ClickClick – 中ボタンをダブルクリックしてタブを閉じる
+- 한국어: ClickClick – 가운데 버튼 두 번 클릭으로 탭 닫기
 
 Languages: [English](#english) · [繁體中文](#繁體中文) · [简体中文](#简体中文) · [日本語](#日本語) · [한국어](#한국어)
 
