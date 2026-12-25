@@ -13,6 +13,49 @@ async function installSettings(initial: Record<string, unknown>) {
   return { settings, storage };
 }
 
+interface ClickOptions {
+  at?: number;
+  target?: EventTarget;
+  trusted?: boolean;
+  x?: number;
+  y?: number;
+}
+
+// Scripts cannot create trusted events or choose their timestamp, so the
+// listener under test reads both from here instead of from the jsdom event.
+const userInput = new WeakMap<Event, { isTrusted: boolean; timeStamp: number }>();
+
+function middleClick({
+  at = Date.now(),
+  target = window,
+  trusted = true,
+  x = 0,
+  y = 0,
+}: ClickOptions = {}): MouseEvent {
+  const event = new MouseEvent("auxclick", {
+    bubbles: true,
+    button: 1,
+    cancelable: true,
+    clientX: x,
+    clientY: y,
+  });
+  userInput.set(event, { isTrusted: trusted, timeStamp: at });
+  target.dispatchEvent(event);
+  return event;
+}
+
+function withUserInput(event: Event): Event {
+  const input = userInput.get(event);
+  if (!input) return event;
+  return new Proxy(event, {
+    get(target, key) {
+      if (key === "isTrusted" || key === "timeStamp") return input[key];
+      const value = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+}
+
 describe("content script settings", () => {
   const auxClickListeners: EventListener[] = [];
 
@@ -22,8 +65,14 @@ describe("content script settings", () => {
     const addEventListener = window.addEventListener.bind(window);
     vi.spyOn(window, "addEventListener").mockImplementation(
       (type, listener, options) => {
-        if (type === "auxclick") auxClickListeners.push(listener as EventListener);
-        addEventListener(type, listener, options);
+        if (type !== "auxclick") {
+          addEventListener(type, listener, options);
+          return;
+        }
+        const auxClickListener: EventListener = (event) =>
+          (listener as EventListener)(withUserInput(event));
+        auxClickListeners.push(auxClickListener);
+        addEventListener(type, auxClickListener, options);
       },
     );
   });
@@ -45,13 +94,13 @@ describe("content script settings", () => {
 
     await import("../src/content/inject");
     await Promise.resolve();
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
+    middleClick();
     expect(sendMessage).not.toHaveBeenCalled();
 
     storage.emitExternalChange({ disabled: false });
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
+    middleClick();
     expect(sendMessage).toHaveBeenCalledOnce();
     expect(sendMessage).toHaveBeenCalledWith({ closeTab: true });
   });
@@ -71,19 +120,19 @@ describe("content script settings", () => {
 
     await import("../src/content/inject");
     await Promise.resolve();
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
+    middleClick();
 
     expect(sendMessage).not.toHaveBeenCalled();
 
     storage.emitExternalChange({ theme: "dark" });
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
+    middleClick();
     expect(sendMessage).not.toHaveBeenCalled();
 
     storage.emitExternalChange({ disabled: false });
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
+    middleClick();
     expect(sendMessage).toHaveBeenCalledOnce();
   });
 
@@ -103,8 +152,8 @@ describe("content script settings", () => {
 
     await import("../src/content/inject");
     await Promise.resolve();
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
+    middleClick();
 
     expect(sendMessage).not.toHaveBeenCalled();
   });
@@ -118,9 +167,9 @@ describe("content script settings", () => {
 
     await import("../src/content/inject");
     await Promise.resolve();
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
     await vi.advanceTimersByTimeAsync(500);
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
     expect(sendMessage).toHaveBeenCalledOnce();
   });
 
@@ -134,9 +183,9 @@ describe("content script settings", () => {
     await import("../src/content/inject");
     await Promise.resolve();
     storage.emitExternalChange({ timeInterval: "bad" });
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
     await vi.advanceTimersByTimeAsync(500);
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
 
     expect(sendMessage).toHaveBeenCalledOnce();
   });
@@ -150,11 +199,11 @@ describe("content script settings", () => {
 
     await import("../src/content/inject");
     await Promise.resolve();
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
     storage.emitExternalChange({ timeInterval: 700 });
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
     expect(sendMessage).not.toHaveBeenCalled();
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    middleClick();
     expect(sendMessage).toHaveBeenCalledOnce();
   });
 
@@ -167,14 +216,14 @@ describe("content script settings", () => {
 
     await import("../src/content/inject");
     await Promise.resolve();
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 40, clientY: 28 }));
+    middleClick({ x: 40, y: 28 });
     await vi.advanceTimersByTimeAsync(300);
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 40, clientY: 308 }));
+    middleClick({ x: 40, y: 308 });
     expect(sendMessage).not.toHaveBeenCalled();
 
     // The interval restarts at the second click, 300 ms after the first.
     await vi.advanceTimersByTimeAsync(300);
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 40, clientY: 308 }));
+    middleClick({ x: 40, y: 308 });
     expect(sendMessage).toHaveBeenCalledOnce();
   });
 
@@ -187,8 +236,8 @@ describe("content script settings", () => {
 
     await import("../src/content/inject");
     await Promise.resolve();
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 100, clientY: 100 }));
-    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 104, clientY: 97 }));
+    middleClick({ x: 100, y: 100 });
+    middleClick({ x: 104, y: 97 });
     expect(sendMessage).toHaveBeenCalledOnce();
   });
 
@@ -204,9 +253,66 @@ describe("content script settings", () => {
 
     await import("../src/content/inject");
     await Promise.resolve();
-    target.dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true }));
-    target.dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true }));
+    middleClick({ target });
+    middleClick({ target });
     target.remove();
     expect(sendMessage).toHaveBeenCalledOnce();
+  });
+
+  it("ignores clicks dispatched by page scripts", async () => {
+    await installSettings({ disabled: false, timeInterval: 400 });
+    const sendMessage = vi.fn();
+    globalThis.chrome = {
+      runtime: { lastError: undefined, sendMessage },
+    } as unknown as typeof chrome;
+
+    await import("../src/content/inject");
+    await Promise.resolve();
+    middleClick({ trusted: false });
+    middleClick({ trusted: false });
+    expect(sendMessage).not.toHaveBeenCalled();
+
+    // A scripted click must not complete a gesture the user started either.
+    middleClick();
+    middleClick({ trusted: false });
+    expect(sendMessage).not.toHaveBeenCalled();
+    middleClick();
+    expect(sendMessage).toHaveBeenCalledOnce();
+  });
+
+  it("measures the interval from when the clicks happened, not when a busy page handles them", async () => {
+    await installSettings({ disabled: false, timeInterval: 400 });
+    const sendMessage = vi.fn();
+    globalThis.chrome = {
+      runtime: { lastError: undefined, sendMessage },
+    } as unknown as typeof chrome;
+
+    await import("../src/content/inject");
+    await Promise.resolve();
+    // Both clicks are handled back to back, before any timer can run.
+    middleClick({ at: 1000 });
+    middleClick({ at: 1800 });
+    expect(sendMessage).not.toHaveBeenCalled();
+
+    // The late click counts as a new first click. Exactly 400 ms still counts.
+    middleClick({ at: 2200 });
+    expect(sendMessage).toHaveBeenCalledOnce();
+  });
+
+  it("cancels only the click that completes the gesture, so a link opens once", async () => {
+    const { storage } = await installSettings({ disabled: false, timeInterval: 400 });
+    const sendMessage = vi.fn();
+    globalThis.chrome = {
+      runtime: { lastError: undefined, sendMessage },
+    } as unknown as typeof chrome;
+
+    await import("../src/content/inject");
+    await Promise.resolve();
+    expect(middleClick().defaultPrevented).toBe(false);
+    expect(middleClick().defaultPrevented).toBe(true);
+
+    storage.emitExternalChange({ disabled: true });
+    expect(middleClick().defaultPrevented).toBe(false);
+    expect(middleClick().defaultPrevented).toBe(false);
   });
 });
