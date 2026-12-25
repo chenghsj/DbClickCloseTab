@@ -11,34 +11,29 @@ async function initializeDoubleMiddleClick(): Promise<void> {
     !initialSnapshot.confirmed.disabled || initialSnapshot.settings.disabled;
   let timeInterval = initialSnapshot.settings.timeInterval;
 
-  let firstClick: { x: number; y: number } | undefined;
-  let timeout: ReturnType<typeof setTimeout> | undefined;
-
-  function resetClicks(): void {
-    if (timeout !== undefined) clearTimeout(timeout);
-    timeout = undefined;
-    firstClick = undefined;
-  }
+  let firstClick: { time: number; x: number; y: number } | undefined;
 
   function handleAuxClick(event: MouseEvent): void {
-    if (event.button !== 1) return;
-    if (disabled) {
-      resetClicks();
-      return;
-    }
+    // Pages, including embedded ads, can dispatch their own clicks. Only the
+    // user may close the tab.
+    if (!event.isTrusted || event.button !== 1) return;
+    if (disabled) return;
 
-    const { clientX: x, clientY: y } = event;
+    // The event's own time stays accurate when a busy page handles it late.
+    const { clientX: x, clientY: y, timeStamp: time } = event;
     const isDoubleClick =
       firstClick !== undefined &&
+      time - firstClick.time <= timeInterval &&
       Math.hypot(x - firstClick.x, y - firstClick.y) <= MAX_CLICK_DISTANCE_PX;
-    resetClicks();
     if (!isDoubleClick) {
-      firstClick = { x, y };
-      timeout = setTimeout(resetClicks, timeInterval);
+      firstClick = { time, x, y };
       return;
     }
 
+    firstClick = undefined;
     chrome.runtime.sendMessage({ closeTab: true });
+    // The first click already opened the link under the pointer, if any.
+    event.preventDefault();
   }
 
   extensionSettings.subscribe(() => {
@@ -57,7 +52,7 @@ async function initializeDoubleMiddleClick(): Promise<void> {
     }
     disabled = nextDisabled;
     timeInterval = nextTimeInterval;
-    resetClicks();
+    firstClick = undefined;
   });
 
   // Capture, so pages that stop propagation cannot hide the clicks.
