@@ -1,4 +1,4 @@
-# Double Middle-Click Close Tab
+# ClickClick – 가운데 버튼 두 번 클릭으로 탭 닫기
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · 한국어
 

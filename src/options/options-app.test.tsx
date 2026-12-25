@@ -201,7 +201,7 @@ describe("OptionsApp", () => {
     const { settings } = renderOptions();
     await act(() => settings.whenReady());
 
-    expect(screen.getByRole("link", { name: "View Double Middle-Click on GitHub" }))
+    expect(screen.getByRole("link", { name: "View ClickClick on GitHub" }))
       .toHaveAttribute("href", "https://github.com/chenghsj/DbClickCloseTab");
   });
 });

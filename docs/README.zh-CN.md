@@ -1,4 +1,4 @@
-# Double Middle-Click Close Tab
+# ClickClick – 双击中键关闭标签页
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · 简体中文 · [日本語](README.ja.md) · [한국어](README.ko.md)
 

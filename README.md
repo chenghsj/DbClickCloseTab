@@ -1,4 +1,4 @@
-# Double Middle-Click Close Tab
+# ClickClick – Double Middle-Click Close Tab
 
 English · [繁體中文](docs/README.zh-TW.md) · [简体中文](docs/README.zh-CN.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md)
 

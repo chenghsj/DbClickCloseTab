@@ -17,7 +17,7 @@ describe("extension translations", () => {
     );
     localizeDocument("options");
     expect(document.documentElement.lang).toBe("en");
-    expect(document.title).toBe("Double Middle-Click Close Tab Options");
+    expect(document.title).toBe("ClickClick Options");
   });
 
   it("uses browser messages and passes substitutions to the native API", () => {

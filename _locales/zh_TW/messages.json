@@ -4,16 +4,16 @@
     "description": "BCP 47 language tag for the translated document."
   },
   "extensionName": {
-    "message": "雙擊中鍵關閉分頁"
+    "message": "ClickClick – 雙擊中鍵關閉分頁"
   },
   "extensionDescription": {
     "message": "在網頁上連按兩下滑鼠中鍵，即可關閉目前分頁。"
   },
   "shortName": {
-    "message": "雙擊中鍵關閉分頁"
+    "message": "ClickClick"
   },
   "optionsTitle": {
-    "message": "雙擊中鍵關閉分頁設定"
+    "message": "ClickClick 設定"
   },
   "optionsSubtitle": {
     "message": "自訂啟用狀態、外觀與雙擊判定間隔。"
@@ -83,7 +83,7 @@
     "message": "無法儲存，請修改數值以重試。"
   },
   "githubLabel": {
-    "message": "在 GitHub 查看雙擊中鍵關閉分頁"
+    "message": "在 GitHub 查看 ClickClick"
   },
   "appearanceAndLanguage": {
     "message": "外觀與語言"
