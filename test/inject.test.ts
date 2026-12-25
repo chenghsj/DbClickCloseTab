@@ -31,6 +31,7 @@ describe("content script settings", () => {
   afterEach(() => {
     for (const listener of auxClickListeners.splice(0)) {
       window.removeEventListener("auxclick", listener);
+      window.removeEventListener("auxclick", listener, true);
     }
     vi.restoreAllMocks();
   });
@@ -154,6 +155,58 @@ describe("content script settings", () => {
     window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
     expect(sendMessage).not.toHaveBeenCalled();
     window.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
+    expect(sendMessage).toHaveBeenCalledOnce();
+  });
+
+  it("ignores two clicks in different places and counts the second as a new first click", async () => {
+    await installSettings({ disabled: false, timeInterval: 400 });
+    const sendMessage = vi.fn();
+    globalThis.chrome = {
+      runtime: { lastError: undefined, sendMessage },
+    } as unknown as typeof chrome;
+
+    await import("../src/content/inject");
+    await Promise.resolve();
+    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 40, clientY: 28 }));
+    await vi.advanceTimersByTimeAsync(300);
+    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 40, clientY: 308 }));
+    expect(sendMessage).not.toHaveBeenCalled();
+
+    // The interval restarts at the second click, 300 ms after the first.
+    await vi.advanceTimersByTimeAsync(300);
+    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 40, clientY: 308 }));
+    expect(sendMessage).toHaveBeenCalledOnce();
+  });
+
+  it("allows slight pointer movement between the two clicks", async () => {
+    await installSettings({ disabled: false, timeInterval: 400 });
+    const sendMessage = vi.fn();
+    globalThis.chrome = {
+      runtime: { lastError: undefined, sendMessage },
+    } as unknown as typeof chrome;
+
+    await import("../src/content/inject");
+    await Promise.resolve();
+    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 100, clientY: 100 }));
+    window.dispatchEvent(new MouseEvent("auxclick", { button: 1, clientX: 104, clientY: 97 }));
+    expect(sendMessage).toHaveBeenCalledOnce();
+  });
+
+  it("recognizes the gesture when the page stops the click from propagating", async () => {
+    await installSettings({ disabled: false, timeInterval: 400 });
+    const sendMessage = vi.fn();
+    globalThis.chrome = {
+      runtime: { lastError: undefined, sendMessage },
+    } as unknown as typeof chrome;
+    const target = document.createElement("div");
+    target.addEventListener("auxclick", (event) => event.stopPropagation());
+    document.body.append(target);
+
+    await import("../src/content/inject");
+    await Promise.resolve();
+    target.dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true }));
+    target.dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true }));
+    target.remove();
     expect(sendMessage).toHaveBeenCalledOnce();
   });
 });

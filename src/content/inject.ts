@@ -1,5 +1,9 @@
 import { getRuntimeExtensionSettings } from "@/shared/runtime-extension-settings";
 
+// Allows for hand movement while pressing the wheel, but is smaller than the
+// spacing between neighbouring links.
+const MAX_CLICK_DISTANCE_PX = 10;
+
 async function initializeDoubleMiddleClick(): Promise<void> {
   const extensionSettings = getRuntimeExtensionSettings();
   const initialSnapshot = await extensionSettings.whenReady();
@@ -7,13 +11,13 @@ async function initializeDoubleMiddleClick(): Promise<void> {
     !initialSnapshot.confirmed.disabled || initialSnapshot.settings.disabled;
   let timeInterval = initialSnapshot.settings.timeInterval;
 
-  let clicks = 0;
+  let firstClick: { x: number; y: number } | undefined;
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   function resetClicks(): void {
     if (timeout !== undefined) clearTimeout(timeout);
     timeout = undefined;
-    clicks = 0;
+    firstClick = undefined;
   }
 
   function handleAuxClick(event: MouseEvent): void {
@@ -23,13 +27,17 @@ async function initializeDoubleMiddleClick(): Promise<void> {
       return;
     }
 
-    clicks++;
-    if (clicks === 1) {
+    const { clientX: x, clientY: y } = event;
+    const isDoubleClick =
+      firstClick !== undefined &&
+      Math.hypot(x - firstClick.x, y - firstClick.y) <= MAX_CLICK_DISTANCE_PX;
+    resetClicks();
+    if (!isDoubleClick) {
+      firstClick = { x, y };
       timeout = setTimeout(resetClicks, timeInterval);
       return;
     }
 
-    resetClicks();
     chrome.runtime.sendMessage({ closeTab: true });
   }
 
@@ -52,7 +60,8 @@ async function initializeDoubleMiddleClick(): Promise<void> {
     resetClicks();
   });
 
-  window.addEventListener("auxclick", handleAuxClick, false);
+  // Capture, so pages that stop propagation cannot hide the clicks.
+  window.addEventListener("auxclick", handleAuxClick, true);
 }
 
 void initializeDoubleMiddleClick();

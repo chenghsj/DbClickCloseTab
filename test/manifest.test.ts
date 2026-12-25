@@ -11,9 +11,15 @@ describe("extension manifest", () => {
     });
   });
 
-  it("lets the browser inject the gesture script once per document", () => {
+  it("lets the browser inject the gesture script once per document, including iframes", () => {
     expect(manifest.content_scripts).toEqual([
-      { matches: ["<all_urls>"], js: ["inject.js"] },
+      {
+        matches: ["<all_urls>"],
+        js: ["inject.js"],
+        all_frames: true,
+        match_about_blank: true,
+        match_origin_as_fallback: true,
+      },
     ]);
     expect(manifest.permissions).toEqual(["storage"]);
     expect(manifest).not.toHaveProperty("host_permissions");
